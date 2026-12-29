@@ -38,7 +38,7 @@ public class ProductService
     {
         return productRepository.findByCategoryId(categoryId);
     }
-    //Get on product
+
     public Product getById(int productId)
     {
         return productRepository.findById(productId).orElse(null);
