@@ -1,6 +1,8 @@
 package org.yearup.service;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.yearup.models.Product;
 import org.yearup.repository.ProductRepository;
 
@@ -17,37 +19,39 @@ public class ProductService
         this.productRepository = productRepository;
     }
 
+    //Search for products
     public List<Product> search(Integer categoryId, BigDecimal minPrice, BigDecimal maxPrice, String subCategory)
     {
         List<Product> products = categoryId != null
                 ? productRepository.findByCategoryId(categoryId)
                 : productRepository.findAll();
-
+        //Apply only the filters requested by the customer
         return products.stream()
                        .filter(p -> minPrice == null || p.getPrice().compareTo(minPrice) >= 0)
                        .filter(p -> maxPrice == null || p.getPrice().compareTo(maxPrice) <= 0)
                        .filter(p -> subCategory == null || subCategory.equalsIgnoreCase(p.getSubCategory()))
-                       .filter(Product::isFeatured)
+
                        .toList();
     }
-
+    //Retrieve products belonging to a category
     public List<Product> listByCategoryId(int categoryId)
     {
         return productRepository.findByCategoryId(categoryId);
     }
-
+    //Get on product
     public Product getById(int productId)
     {
         return productRepository.findById(productId).orElse(null);
     }
-
+    //Create a new product
     public Product create(Product product)
     {
         product.setProductId(0);
         return productRepository.save(product);
     }
-
-    public Product update(int productId, Product product)
+    //Update all editable product fields
+    @Transactional
+    public Product update(int productId, @NonNull Product product)
     {
         Product existing = productRepository.findById(productId).orElseThrow();
         existing.setName(product.getName());
@@ -56,6 +60,7 @@ public class ProductService
         existing.setDescription(product.getDescription());
         existing.setSubCategory(product.getSubCategory());
         existing.setFeatured(product.isFeatured());
+        existing.setStock(product.getStock());
         existing.setImageUrl(product.getImageUrl());
         return productRepository.save(existing);
     }
