@@ -2,6 +2,8 @@ package org.yearup.service;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.yearup.models.User;
 import org.yearup.repository.UserRepository;
 
@@ -35,9 +37,12 @@ public class UserService
     public int getIdByUsername(String username)
     {
         User user = userRepository.findByUsername(username);
-        return user != null ? user.getId() : -1;
+        if (user == null){
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+        }
+       return  user.getId();
     }
-
+    //Hash the password before saving the user
     public boolean exists(String username)
     {
         return userRepository.existsByUsername(username);
