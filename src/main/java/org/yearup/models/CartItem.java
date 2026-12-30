@@ -3,7 +3,8 @@ package org.yearup.models;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "shopping_cart")
+@Table(name = "shopping_cart",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id","product_id"}))
 public class CartItem
 {
     @Id
