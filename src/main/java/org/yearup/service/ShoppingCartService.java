@@ -104,7 +104,7 @@ public class ShoppingCartService
     }
     //Remove all products from the customer's cart.
     @Transactional
-    public ShoppingCart removeProduct(int userId, int productId)
+    public ShoppingCart clearCart(int userId)
     {
         lockUser(userId);
         shoppingCartRepository.deleteByUserId(userId);
