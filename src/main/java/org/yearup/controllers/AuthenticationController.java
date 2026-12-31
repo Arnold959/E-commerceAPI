@@ -13,6 +13,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.Locale;
 
 import org.yearup.models.Profile;
 import org.yearup.service.ProfileService;
@@ -52,7 +54,7 @@ public class AuthenticationController {
             SecurityContextHolder.getContext().setAuthentication(authentication);
             String jwt = tokenProvider.createToken(authentication, false);
 
-            User user = userService.getByUserName(loginDto.getUsername());
+            User user = userService.getByUserName(authentication.getName());
 
             HttpHeaders httpHeaders = new HttpHeaders();
             httpHeaders.add(JWTFilter.AUTHORIZATION_HEADER, "Bearer " + jwt);
@@ -65,26 +67,43 @@ public class AuthenticationController {
         }
     }
 
+    @Transactional
     @ResponseStatus(HttpStatus.CREATED)
     @RequestMapping(value = "/register", method = RequestMethod.POST)
     public ResponseEntity<User> register(@Valid @RequestBody RegisterUserDto newUser) {
-
-        boolean exists = userService.exists(newUser.getUsername());
-        if (exists)
+        String username = newUser.getUsername()
+                .trim()
+                .toLowerCase();
+        //Check that passwords match.
+        if (username.isEmpty() || !newUser.getPassword().equals(newUser.getConfirmPassword()))
         {
-            // duplicate username -> 400 (not a 500)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "User Already Exists.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "username is required and passwords must match.");
         }
-
-        // create user
-        User user = userService.create(new User(0, newUser.getUsername(), newUser.getPassword(), newUser.getRole()));
-
-        // create profile
+        //Prevent customers from assigning themselves admin privileges
+        if (!"USER".equalsIgnoreCase(newUser.getRole()) &&
+        !"ROLE_USER".equalsIgnoreCase(newUser.getRole()))
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Register as USER");
+        }
+        //Check if username already exists.
+        if(userService.exists(username))
+        {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"User already exists.");
+        }
+        //Create the customer account.
+        User user = userService.create(
+                new User(
+                        0,
+                        username,
+                        newUser.getPassword(),
+                        "ROLE_USER"));
+        //Automatically create the customer's profile.
         Profile profile = new Profile();
         profile.setUserId(user.getId());
         profileService.create(profile);
 
-        return new ResponseEntity<>(user, HttpStatus.CREATED);
+        return  ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
 }

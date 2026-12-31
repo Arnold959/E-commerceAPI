@@ -3,6 +3,7 @@ package org.yearup.models;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.yearup.models.authentication.Authority;
 
+
 import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
