@@ -14,7 +14,7 @@ import java.security.Principal;
 // convert this class to a REST controller
 // only logged in users should have access to these actions
 @RestController
-@RequestMapping("/shoppingCart")
+@RequestMapping("/cart")
 @CrossOrigin
 @PreAuthorize("isAuthenticated()")
 public class ShoppingCartController
