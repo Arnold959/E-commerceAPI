@@ -90,7 +90,7 @@ public class WebSecurityConfig {
                         .requestMatchers(
                                 "/cart",
                                 "/cart/**",
-                                ".profile",
+                                "/profile",
                                 "/orders")
                         .authenticated()
                         .anyRequest().permitAll())
