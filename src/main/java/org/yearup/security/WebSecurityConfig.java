@@ -60,8 +60,39 @@ public class WebSecurityConfig {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
+                        //Allow browser preflight requests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+
+                        //Allow API documentation
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+
+                        //Public authentication endpoints.
+                        .requestMatchers(HttpMethod.POST,"/login","/register")
+                        .permitAll()
+
+                        //Anyone can browse categories and products
+                        .requestMatchers(HttpMethod.GET,
+                                "/categories",
+                                "/categories/**",
+                                "/products",
+                                "/products/**")
+                        .permitAll()
+
+                        //Only administrators can modify products and categories.
+                        .requestMatchers(
+                                "/categories",
+                                "/categories/**",
+                                "/products",
+                                "/products/**")
+                        .hasRole("ADMIN")
+
+                        //Customer must log in to access these features.
+                        .requestMatchers(
+                                "/cart",
+                                "/cart/**",
+                                ".profile",
+                                "/orders")
+                        .authenticated()
                         .anyRequest().permitAll())
 
                 .addFilterBefore(new JWTFilter(tokenProvider), UsernamePasswordAuthenticationFilter.class);
